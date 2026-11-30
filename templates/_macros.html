@@ -1,0 +1,14 @@
+{# State + District dropdowns. The district list changes when the state changes (see static/places.js). #}
+{% macro place_picker(places, state, district, prefix='', title='', all_india=True) %}
+<div class="place-picker">
+  <label>{{ title }}State / UT
+    <select name="{{ prefix }}state" class="sel-state">
+      {% if all_india %}<option value="All" {{ 'selected' if state == 'All' }}>All India</option>{% endif %}
+      {% for s in places %}<option value="{{ s }}" {{ 'selected' if s == state }}>{{ s }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>District
+    <select name="{{ prefix }}district" class="sel-district" data-selected="{{ district }}"></select>
+  </label>
+</div>
+{% endmacro %}

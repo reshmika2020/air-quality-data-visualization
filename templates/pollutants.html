@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import place_picker %}
+{% block title %}Pollutants{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Pollutant Breakdown <small class="muted">{{ place_label(state, district) }}</small></h1>
+  <form method="get" class="filter">{{ place_picker(places, state, district, all_india=False) }}</form>
+</div>
+<p class="muted">Average of the last 30 days of data (until {{ d.until }}). 100% means the safe limit.</p>
+<div class="card"><div class="chart tall"><canvas id="poll"></canvas></div></div>
+<div class="card">
+  <table>
+    <thead><tr><th>Pollutant</th><th>Average</th><th>Safe limit</th><th>% of limit</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in d.rows %}
+      <tr>
+        <td><b>{{ r.name }}</b></td>
+        <td>{{ r.value if r.value is not none else '-' }} {{ r.unit }}</td>
+        <td>{{ r.limit }} {{ r.unit }}</td>
+        <td>{{ r.pct }}%</td>
+        <td><span class="pill" style="background:{{ r.color }}">{{ r.status }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const rows = {{ d.rows|tojson }};
+const limitLine = { id: 'limitLine', afterDatasetsDraw(chart) {
+  const { ctx, scales: { x, y } } = chart; const px = x.getPixelForValue(100);
+  ctx.save(); ctx.strokeStyle = '#b0228c'; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(px, y.top); ctx.lineTo(px, y.bottom); ctx.stroke(); ctx.restore(); } };
+new Chart(document.getElementById('poll'), {
+  type: 'bar',
+  data: { labels: rows.map(r => r.name), datasets: [{ label: '% of safe limit', data: rows.map(r => r.pct), backgroundColor: rows.map(r => r.color) }] },
+  options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true, title: { display: true, text: '% of safe limit (pink line = 100%)' } } } },
+  plugins: [limitLine]
+});
+</script>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Map{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>AQI Map <small class="muted">{{ points|length }} districts</small></h1>
+  <div class="filter">
+    <label>State / UT
+      <select id="stateFilter">
+        <option value="All">All India</option>
+        {% for s in places %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+</div>
+<p class="muted">Each dot is a district (average AQI of the last 30 days). Click a dot for details. The map needs internet.</p>
+<div class="grid-map">
+  <div class="card"><div id="map"></div></div>
+  <div class="card">
+    <h3>Colour guide</h3>
+    <ul class="legend">
+      {% for limit, name, color in buckets %}<li><i style="background:{{ color }}"></i> {{ name }}</li>{% endfor %}
+    </ul>
+    <h3>States / UTs (worst first)</h3>
+    <div class="scroll-box">
+      <table>
+        {% for s in state_avgs %}
+          <tr><td>{{ s.state }}</td><td><span class="pill" style="background:{{ s.color }}">{{ s.aqi }}</span></td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const points = {{ points|tojson }};
+const map = L.map('map').setView([22.5, 79], 5);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 }).addTo(map);
+const layer = L.layerGroup().addTo(map);
+function draw(state) {
+  layer.clearLayers();
+  const shown = points.filter(p => state === 'All' || p.state === state);
+  shown.forEach(p => {
+    L.circleMarker([p.lat, p.lon], { radius: state === 'All' ? 7 : 11, color: "#ffffff", weight: 1.5, fillColor: p.color, fillOpacity: .9 })
+      .addTo(layer).bindPopup('<b>' + p.district + '</b><br>' + p.state + '<br>AQI: ' + p.aqi + ' (' + p.bucket + ')');
+  });
+  if (shown.length) map.fitBounds(shown.map(p => [p.lat, p.lon]), { padding: [40, 40], maxZoom: 9 });
+  else map.setView([22.5, 79], 5);
+}
+document.getElementById('stateFilter').addEventListener('change', e => draw(e.target.value));
+draw('All');
+</script>
+{% endblock %}

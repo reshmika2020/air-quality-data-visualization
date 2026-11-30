@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_macros.html" import place_picker %}
+{% block title %}Dashboard{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard <small class="muted">{{ place_label(state, district) }}</small></h1>
+  <form method="get" class="filter">{{ place_picker(places, state, district) }}</form>
+</div>
+
+<div class="kpis">
+  <div class="kpi orange"><span>Average AQI</span><b>{{ d.avg }}</b></div>
+  <div class="kpi red"><span>Worst {{ d.noun }}</span><b class="mid-b">{{ d.worst }}</b></div>
+  <div class="kpi green"><span>Best {{ d.noun }}</span><b class="mid-b">{{ d.best }}</b></div>
+  <div class="kpi purple"><span>Poor days (AQI over 200)</span><b>{{ d.poor_pct }}%</b></div>
+</div>
+
+<div class="grid2">
+  <div class="card"><h3>AQI over time (Line chart)</h3><div class="chart"><canvas id="line"></canvas></div></div>
+  <div class="card"><h3>Days by air quality (Pie chart)</h3><div class="chart"><canvas id="pie"></canvas></div></div>
+</div>
+<div class="card">
+  <h3>{{ d.bar_title }} (Bar chart)</h3>
+  <div class="chart" style="height: {{ [320, d.bar_labels|length * 26 + 70]|max }}px"><canvas id="bar"></canvas></div>
+</div>
+<div class="card">
+  <h3>AQI colour guide</h3>
+  <ul class="legend row">
+    <li><i style="background:#22c55e"></i> 0-50 Good</li>
+    <li><i style="background:#a3e635"></i> 51-100 Satisfactory</li>
+    <li><i style="background:#facc15"></i> 101-200 Moderate</li>
+    <li><i style="background:#f97316"></i> 201-300 Poor</li>
+    <li><i style="background:#ef4444"></i> 301-400 Very Poor</li>
+    <li><i style="background:#7f1d1d"></i> 401+ Severe</li>
+  </ul>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const d = {{ d|tojson }};
+new Chart(document.getElementById('line'), {
+  type: 'line',
+  data: { labels: d.line_labels, datasets: [{ label: 'Average AQI', data: d.line_values,
+    borderColor: '#b0228c', backgroundColor: 'rgba(176,34,140,.12)', fill: true, tension: .3,
+    pointBackgroundColor: d.line_colors, pointRadius: 4 }] },
+  options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+    scales: { x: { ticks: { maxTicksLimit: 12 } } } }
+});
+new Chart(document.getElementById('bar'), {
+  type: 'bar',
+  data: { labels: d.bar_labels, datasets: [{ label: 'Average AQI', data: d.bar_values, backgroundColor: d.bar_colors }] },
+  options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } },
+    scales: { y: { ticks: { autoSkip: false } } } }
+});
+new Chart(document.getElementById('pie'), {
+  type: 'pie',
+  data: { labels: d.pie_labels, datasets: [{ data: d.pie_values, backgroundColor: d.pie_colors }] },
+  options: { maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+});
+</script>
+{% endblock %}

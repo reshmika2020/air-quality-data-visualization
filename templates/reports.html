@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import place_picker %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head no-print">
+  <h1>Reports</h1>
+  <form method="get" class="filter">
+    {{ place_picker(places, state, district) }}
+    <label>Period
+      <select name="period" onchange="this.form.submit()">
+        {% for k, v in periods.items() %}<option value="{{ k }}" {{ 'selected' if k == period }}>{{ v }}</option>{% endfor %}
+      </select>
+    </label>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Air Quality Report: {{ place_label(state, district) }}</h2>
+  <p class="muted">{{ periods[period] }} | Created on {{ now }} | {{ d.days }} daily records</p>
+  <div class="kpis three">
+    <div class="kpi orange"><span>Average AQI</span><b>{{ d.avg }}</b></div>
+    <div class="kpi red"><span>Worst month</span><b>{{ d.worst_month }} ({{ d.worst_val }})</b></div>
+    <div class="kpi green"><span>Best month</span><b>{{ d.best_month }} ({{ d.best_val }})</b></div>
+  </div>
+  <table>
+    <thead><tr><th>Month</th><th>Average AQI</th><th>Category</th></tr></thead>
+    <tbody>
+    {% for r in d.table %}
+      <tr><td>{{ r.month }}</td><td>{{ r.aqi }}</td><td><span class="pill" style="background:{{ r.color }}">{{ r.bucket }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="actions no-print">
+  <a class="btn" href="{{ url_for('download_report', state=state, district=district, period=period) }}">Download CSV</a>
+  <button class="btn orange" onclick="window.print()">Print / Save as PDF</button>
+</div>
+{% endblock %}

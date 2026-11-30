@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Admin Panel</h1></div>
+
+<div class="kpis">
+  <div class="kpi blue"><span>Total users</span><b>{{ users|length }}</b></div>
+  <div class="kpi orange"><span>Dataset rows</span><b>{{ info.rows }}</b></div>
+  <div class="kpi green"><span>States / UTs</span><b>{{ info.states }}</b></div>
+  <div class="kpi purple"><span>Districts</span><b>{{ info.districts }}</b></div>
+</div>
+
+<div class="card">
+  <h3>Upload new dataset (CSV)</h3>
+  <p class="muted">Needs the columns <b>District (or City), Date, AQI</b>. Optional: <b>State</b> (guessed if missing), PM2.5, PM10, NO2, SO2, CO, O3. Data range now: {{ info.start }} to {{ info.end }}. The old file is saved as a backup in the data folder.</p>
+  <form method="post" action="{{ url_for('admin_upload') }}" enctype="multipart/form-data" class="upload">
+    <input type="file" name="file" accept=".csv" required>
+    <button class="btn" type="submit">Upload and clean</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Manage users</h3>
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td>{{ u.id }}</td><td>{{ u.name }}</td><td>{{ u.email }}</td>
+        <td><span class="badge {{ u.role }}">{{ u.role|upper }}</span></td>
+        <td>{{ u.created_at }}</td>
+        <td class="row-actions">
+          {% if u.id != session.user_id %}
+            <form method="post" action="{{ url_for('admin_role', user_id=u.id) }}">
+              <button class="btn small ghost" type="submit">{{ 'Make user' if u.role == 'admin' else 'Make admin' }}</button>
+            </form>
+            <form method="post" action="{{ url_for('admin_delete', user_id=u.id) }}" onsubmit="return confirm('Delete this user?');">
+              <button class="btn small danger" type="submit">Delete</button>
+            </form>
+          {% else %}<span class="muted">You</span>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

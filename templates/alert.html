@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import place_picker %}
+{% block title %}Health Alert{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Health Alert</h1>
+  <form method="get" class="filter">{{ place_picker(places, state, district, all_india=False) }}</form>
+</div>
+{% if d.danger %}
+<div class="banner-danger">ALERT: Air quality is {{ d.bucket|upper }} in {{ place_label(state, district) }}. Limit outdoor activity.</div>
+{% endif %}
+<div class="alert-grid">
+  <div class="card center">
+    <div class="gauge" style="border-color:{{ d.color }}"><b>{{ d.aqi }}</b><span>AQI</span></div>
+    <h2 style="color:{{ d.color }}">{{ d.bucket }}</h2>
+    <p class="muted">{{ place_label(state, district) }} | {{ d.date }}<br>Main pollutant: <b>{{ d.main }}</b></p>
+  </div>
+  <div class="card">
+    <h3>What should you do?</h3>
+    <ul class="tips">
+      {% for t in d.advice %}<li style="border-left-color:{{ d.color }}">{{ t }}</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import place_picker %}
+{% block title %}Compare{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Compare Two Places</h1></div>
+<form method="get" class="card compare-form">
+  {{ place_picker(places, a[0], a[1], prefix='a_', title='Place 1: ', all_india=False) }}
+  {{ place_picker(places, b[0], b[1], prefix='b_', title='Place 2: ', all_india=False) }}
+</form>
+<div class="kpis two">
+  <div class="kpi"><span>{{ d.name_a }}: average AQI</span><b>{{ d.avg_a }}</b></div>
+  <div class="kpi orange"><span>{{ d.name_b }}: average AQI</span><b>{{ d.avg_b }}</b></div>
+</div>
+<p class="muted">
+  {% if d.avg_a > d.avg_b %}{{ d.name_b }} has cleaner air than {{ d.name_a }}.
+  {% elif d.avg_b > d.avg_a %}{{ d.name_a }} has cleaner air than {{ d.name_b }}.
+  {% else %}Both places have the same average AQI.{% endif %}
+</p>
+<div class="card"><div class="chart tall"><canvas id="cmp"></canvas></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+const d = {{ d|tojson }};
+new Chart(document.getElementById('cmp'), {
+  type: 'line',
+  data: { labels: d.labels, datasets: [
+    { label: d.name_a, data: d.a, borderColor: '#b0228c', backgroundColor: '#b0228c', tension: .3, spanGaps: true },
+    { label: d.name_b, data: d.b, borderColor: '#e56b70', backgroundColor: '#e56b70', tension: .3, spanGaps: true } ] },
+  options: { maintainAspectRatio: false, scales: { x: { ticks: { maxTicksLimit: 12 } } } }
+});
+</script>
+{% endblock %}
