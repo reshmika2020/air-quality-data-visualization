@@ -1,95 +1,109 @@
-# AirViz: Air Quality Data Visualization (Flask + MySQL)
+# AirViz: Air Quality Data Visualization
 
-A website with **Register, Login, Admin, User and Dashboard**.
+A web application that turns air pollution numbers into easy charts and maps. Users can pick any **State / UT** and then a **District** to see the air quality values for that place. The project has **Register, Login, Admin and User** roles with a full dashboard.
+
+Built with **Python (Flask), MySQL, Pandas, Chart.js and Leaflet**.
 
 ## Features
-- Register and Login (passwords are hashed, never saved as plain text)
+
+- Register and Login with hashed passwords
 - Two roles: **Admin** and **User**
-- **Places:** all **28 states + 8 union territories**, each with districts. Every page has a **State** dropdown and a **District** dropdown (the district list changes with the state)
-- **User:** Dashboard (line, bar, pie charts), Pollutants, Health Alert, Map (every district, filter by state), Compare two places, Reports (CSV download and Print/Save as PDF)
-- **Admin:** upload a new dataset (auto-cleaned, old file backed up), see all users, delete users, make a user admin
+- **State / UT dropdown, then District dropdown**: the district list changes with the state
+- **Dashboard**: line chart (AQI over time), bar chart (worst and best places), pie chart (days by air quality)
+- **Pollutants**: PM2.5, PM10, NO2, SO2, CO and O3 compared with safe limits
+- **Health Alert**: AQI category with health advice
+- **Map**: districts shown as coloured dots, with a state filter
+- **Compare**: compare any two places
+- **Reports**: download a CSV report or print it as a PDF
+- **Admin Panel**: upload a new dataset (cleaned automatically), view and delete users, make a user an admin
 
-## How to run (Windows 11, Command Prompt + venv)
+## Screenshots
 
-1. Install **Python 3.10+** (tick "Add Python to PATH") and **MySQL Server**.
-2. Unzip the project and open **Command Prompt** in the project folder:
+### Register and Login
+![Register](register.png)
+![Login](login.png)
+
+### Dashboard
+![Dashboard](Dashborad.png)
+
+### Pollutants
+![Pollutants](pollutants.png)
+
+### Health Alert
+![Health Alert](Health_Alert.png)
+
+### Map
+![Map](Map.png)
+
+### Compare
+![Compare](compare.png)
+
+### Reports
+![Reports](Reports.png)
+
+## Tech stack
+
+| Part | Tool |
+|---|---|
+| Backend | Python, Flask |
+| Database | MySQL (SQLite option for testing) |
+| Data | Pandas |
+| Charts | Chart.js |
+| Map | Leaflet |
+
+## How to run
+
+1. Install **Python 3.10+** and **MySQL Server**.
+2. Download or clone this project:
    ```
-   cd C:\Users\acer\Downloads\air_quality_project
+   git clone https://github.com/reshmika2020/air-quality-data-visualization.git
+   cd air-quality-data-visualization
    ```
-3. Create and activate the virtual environment:
+3. Create and activate a virtual environment:
    ```
    python -m venv venv
    venv\Scripts\activate
    ```
-   (You will see `(venv)` at the start of the line.)
 4. Install the libraries:
    ```
    pip install -r requirements.txt
    ```
-5. Open **config.py** (in Notepad or VS Code) and set `MYSQL_PASSWORD` to your MySQL root password.
-   The database `airviz` and the `users` table are created automatically.
-   - No MySQL? Set `DB_TYPE = "sqlite"` in config.py and it works without MySQL.
-6. **Create your own admin account:**
+5. Copy `config.example.py` to `config.py`, then open `config.py` and put in your MySQL password.
+   The database and tables are created automatically. To test without MySQL, set `DB_TYPE = "sqlite"`.
+6. Create your admin account:
    ```
    python create_admin.py
    ```
-   It asks for your name, email and password (the password is hidden while typing).
 7. Start the website:
    ```
    python app.py
    ```
-8. Open **http://127.0.0.1:5000** and login with your admin email and password.
+8. Open **http://127.0.0.1:5000** in your browser.
 
-Next time, you only need: `venv\Scripts\activate` then `python app.py`.
-(Or double-click **run.bat**, which does the venv steps for you.)
+## Dataset
 
-## Admin accounts
-- There is **no default admin**. You create it yourself with `python create_admin.py`.
-- To make an existing user an admin: run `python create_admin.py`, type that user's email, and answer `y`.
-- Other admins can also be made from the Admin Panel (click "Make admin").
+The project reads `data/clean_data.csv`. The Admin can upload a new CSV from the Admin Panel.
+The CSV needs the columns `Date`, `AQI` and `District` (or `City`). `State` is optional, and `PM2.5, PM10, NO2, SO2, CO, O3` are optional.
 
-## Data: sample vs real
-`data/clean_data.csv` is **SAMPLE data (made-up numbers)** for 36 states/UTs and 227 major districts, so the
-project works at once. Do not show it as real pollution data.
+Example source: Kaggle, "Air Quality Data in India (2015 - 2020)".
 
-**Real data does not exist for every district.** CPCB monitors air quality only in cities/towns that have stations
-(about 400+ cities), not in all ~780 districts. The app shows whatever districts are in your CSV.
-
-Where to get real data:
-- CPCB CAAQM dashboard (download by state, city and station): https://airquality.cpcb.gov.in/ccr/
-- Kaggle: "Air Quality Data in India (2015 - 2020)" (city_day.csv, station_day.csv, stations.csv)
-- data.gov.in: "Real time Air Quality Index from various locations"
-
-**CSV columns:** `Date`, `AQI` and `District` (or `City`) are needed. `State` is optional (the app guesses it for
-known cities). `PM2.5, PM10, NO2, SO2, CO, O3` are optional.
-
-To use your data: login as admin > Admin Panel > Upload new dataset. (You can also clean it first in Google Colab.)
-
-Make new sample data again: `python make_sample_data.py`
-
-Add more districts/states to the sample: edit **places.py**, then run `python make_sample_data.py`.
-(Map dots need latitude/longitude. Districts not in places.py show in all charts but not on the map.)
+Note: official monitoring does not cover every district in India, so the app shows the districts that are in the dataset.
 
 ## Folder structure
+
 ```
-app.py          all pages (routes), login/role checks, admin actions
-create_admin.py command to create your own admin account
-config.py       settings: database, secret key, admin account
-db.py           MySQL / SQLite connection and user queries
-data.py         reads the CSV and prepares numbers for the charts
-places.py       list of 28 states + 8 UTs with districts and map coordinates
-make_sample_data.py  makes the sample dataset
-templates/      HTML pages
-static/         style.css
-data/           clean_data.csv
+app.py               website pages, login and role checks
+config.example.py    settings template (copy to config.py)
+create_admin.py      creates your admin account
+data.py              reads the CSV and prepares chart data
+db.py                MySQL / SQLite connection
+places.py            28 states + 8 UTs with districts
+templates/           HTML pages
+static/              CSS and JavaScript
+data/                dataset
+screenshots/         project screenshots
 ```
 
-## Notes
-- Charts use Chart.js and the Map uses Leaflet: **internet is needed** for them to load.
-- "Print / Save as PDF" on the Reports page: choose "Save as PDF" as the printer.
-- Safe-limit lines on the Pollutants page use approximate Indian limits.
+## Author
 
-## Problems?
-- **Access denied for user root**: wrong password in config.py.
-- **Can't connect to MySQL**: start MySQL Server (Windows Services > MySQL80), or use `DB_TYPE = "sqlite"`.
-- **ModuleNotFoundError**: run `pip install -r requirements.txt` again.
+Reshmika, GitHub: [reshmika2020](https://github.com/reshmika2020)
